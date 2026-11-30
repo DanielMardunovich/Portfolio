@@ -38,7 +38,7 @@ I have a Bachelor’s degree in Game Design from Uppsala University, where I com
 
 I’m always excited to learn, improve, and collaborate on creative projects.
 `,
-  gif: "Me/wide_daniel.gif",
+  gif: "Me/wide_daniel.webp",
   process: [
     {
       src: "Me/Suit.jpg",

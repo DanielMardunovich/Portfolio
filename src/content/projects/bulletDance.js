@@ -39,7 +39,7 @@ export default {
 As the gameplay programmer, I designed and implemented the full player character architecture, emphasizing responsiveness, clean state handling, and modular system design. The player system separates movement, combat logic, hitbox management, and projectile interaction to maintain clarity and scalability.
 
 This project highlights my ability to build tight, deterministic player controls and structured combat systems that remain performant and maintainable under high-intensity gameplay conditions.`,
-  gif: "BulletDanceImages/BDGif.gif",
+  gif: "BulletDanceImages/BDGif.webp",
   process: [
     {
       src: "BulletDanceImages/BDHitbox.png",

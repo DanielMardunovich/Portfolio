@@ -40,7 +40,7 @@ The framework is built around a data-driven philosophy. Actions and goals are de
 Shared world knowledge is managed through a World Subsystem, giving all agents access to global actor references through a layered fallback — checking assigned state, default knowledge, and tag-based world search in sequence. An AI Manager handles agent registration, activation control, and an object pool system configured entirely through Project Settings, keeping spawn costs low and designer-exposed parameters out of code.
 
 The separation between read-only Data Asset templates and mutable per-agent runtime instances ensures no shared state is corrupted at runtime, making the system safe to use across any number of simultaneously active agents.`,
-  gif: "CoffeeShopGameImages/GOAPGif.gif",
+  gif: "CoffeeShopGameImages/GOAPGif.webp",
   process: [
     {
       src: "CoffeeShopGameImages/GOAPPlanning.png",

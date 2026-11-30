@@ -39,7 +39,7 @@ export default {
 As the AI Engineer, I designed and implemented a scalable AI architecture using Unreal Engine State Trees to support complex, hierarchical behavior. The system enables enemies to react dynamically in combat while maintaining clear, maintainable logic structures.
 
 To support large-scale encounters, I implemented crowd-based navigation with local avoidance to ensure smooth multi-agent movement without collision artifacts. I also developed an object pooling system to reduce runtime allocations and optimize performance, allowing the game to sustain high AI counts while maintaining stable frame rates.`,
-  gif: "ThrallImages/ThrallGif.gif",
+  gif: "ThrallImages/ThrallGif.webp",
   process: [
     {
       src: "ThrallImages/StateTreePlanning.png",

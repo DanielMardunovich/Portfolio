@@ -45,7 +45,7 @@ To support game flow and modular system interaction, I implemented a custom stat
 Additionally, I implemented runtime object placement systems for spawning interactive elements such as chests in valid locations within generated rooms, ensuring both randomness and gameplay consistency.
 
 The result is a flexible backend architecture that supports procedural generation, modular gameplay systems, and scalable expansion for future features while maintaining runtime stability and performance.`,
-  gif: "DanielImages/DanielGif.gif",
+  gif: "DanielImages/DanielGif.webp",
   process: [
     {
       src: "DanielImages/MapGeneration.png",

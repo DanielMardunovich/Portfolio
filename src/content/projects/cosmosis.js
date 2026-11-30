@@ -39,7 +39,7 @@ export default {
 As the AI Programmer, I designed and implemented a spatial partitioning system to manage enemy awareness and group behaviour at scale. Enemies share perception — when one agent senses a player, nearby agents are queried through a tile-based lookup and alerted in unison, producing emergent group responses without a centralised coordinator.
 
 All AI systems were built with full network replication in mind. Behaviour is driven server-authoritatively through StateTree, with synchronized world state, tile-tracked movement, and a flexible spawning system supporting single, interval, and bulk spawn modes under multiplayer conditions.`,
-  gif: "CosmosisImages/CosmosisGif.gif",
+  gif: "CosmosisImages/CosmosisGif.webp",
   process: [
     {
       src: "CosmosisImages/AIPlanning.png",

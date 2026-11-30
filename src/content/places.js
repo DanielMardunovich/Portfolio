@@ -62,7 +62,7 @@ export const PLACES = [
     name: "Cosmosis",
     tagline: "Project",
     image: "GameLogos/Cosmosis.png",
-    text: "AI designer and creator. I made all things AI with both the behaviour and code. I was also in charge of making all things AI network compatable.",
+    text: "AI designer and creator. I made all things AI with both the behaviour and code. I was also in charge of making all things AI network compatible.",
     details: cosmosis,
     links: [{ label: "Play", url: cosmosis.itchUrl }],
   },
@@ -74,7 +74,7 @@ export const PLACES = [
     name: "Coffee Shop",
     tagline: "Project · CO-OP Café Management Game",
     image: "CoffeeShopGameImages/Slide1.png",
-    text: "More intensive AI designer and creator. I made AI tools for the project with full focus on making it easier to develop and design for goal oriented actionplanning",
+    text: "More intensive AI designer and creator. I made AI tools for the project with full focus on making it easier to develop and design for goal-oriented action planning",
     details: coffeeShop,
     links: [],
   },
@@ -114,7 +114,10 @@ export const PLACES = [
     image: "Icons/PDFPixel.png",
     pixelIcon: true,
     text: "Here you can find my CV.",
-    links: [{ label: "Download CV", url: "Me/ENGCVDanielMardunovich.pdf" }],
+    links: [
+      { label: "CV (English)", url: "Me/ENGCVDanielMardunovich.pdf" },
+      { label: "CV (Svenska)", url: "Me/CVDanielMardunovich.pdf" },
+    ],
   },
   {
     id: "github",
@@ -139,7 +142,7 @@ export const PLACES = [
     tagline: "Social",
     image: "Icons/linkedinpixel.png",
     pixelIcon: true,
-    text: "Come visit my linked in page!",
+    text: "Come visit my LinkedIn page!",
     links: [{ label: "LinkedIn", url: "https://www.linkedin.com/in/daniel-mardunovich/" }],
   },
   {
