@@ -196,7 +196,12 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
     const walking = player.progress < 1;
     const bob = walking && player.progress < 0.5 ? -1 : 0;
     const sprites = [
-      ...[...npcAt.values()].map(n => ({ ref: ["people", ...n.sprite], x: n.at.x * TILE, y: n.at.y * TILE, flip: false })),
+      ...[...npcAt.values()].map(n => ({
+        ref: n.spriteImage ? [`file:${n.spriteImage}`, 0, 0] : ["people", ...n.sprite],
+        x: n.at.x * TILE,
+        y: n.at.y * TILE,
+        flip: false,
+      })),
       { ref: ["people", ...playerSprite], x: p.x, y: p.y + bob, flip: player.flip },
     ].sort((a, b) => a.y - b.y);
     for (const s of sprites) drawTile(ctx, sheets, s.ref, Math.round(s.x - camera.x), Math.round(s.y - camera.y), s.flip);

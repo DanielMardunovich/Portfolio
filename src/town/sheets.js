@@ -19,9 +19,12 @@ function loadImage(src) {
   });
 }
 
-export async function loadSheets() {
+/** Loads the sheets plus any standalone 16×16 images, keyed as "file:<path>". */
+export async function loadSheets(extraFiles = []) {
+  const files = { ...SHEET_FILES };
+  for (const file of extraFiles) files[`file:${file}`] = file;
   const entries = await Promise.all(
-    Object.entries(SHEET_FILES).map(async ([name, file]) => [name, await loadImage(asset(file))])
+    Object.entries(files).map(async ([name, file]) => [name, await loadImage(asset(file))])
   );
   return Object.fromEntries(entries);
 }
@@ -33,6 +36,7 @@ export async function loadSheets() {
 export function drawTile(ctx, sheets, ref, x, y, flip = false) {
   const [sheet, c, r] = ref;
   const img = sheets[sheet];
+  if (!img) return;
   if (!flip) {
     ctx.drawImage(img, c * STRIDE, r * STRIDE, TILE, TILE, x, y, TILE, TILE);
     return;

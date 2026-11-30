@@ -6,8 +6,15 @@
 //   image:            → path under public/ (optional)
 //   pixelIcon:        → true for small pixel-art icons (shown small and crisp)
 //   links:            → [{ label, url }]
-//
-// TODO(Daniel): replace every "TODO" text and "#" link with the real thing.
+//   details:          → full project page shown in the info panel (src/content/projects/)
+//   spriteImage:      → NPC sprite as a standalone 16×16 image instead of `sprite`
+
+import aboutMe from "./projects/aboutMe";
+import bulletDance from "./projects/bulletDance";
+import coffeeShop from "./projects/coffeeShop";
+import cosmosis from "./projects/cosmosis";
+import danielX4 from "./projects/danielX4";
+import thrall from "./projects/thrall";
 
 export const PLACES = [
   {
@@ -20,7 +27,8 @@ export const PLACES = [
     tagline: "Project",
     image: "GameLogos/Thrall.png",
     text: "Gameplay AI developer. I was in charge of designing and creating the horde AI that charges and attacks the player.",
-    links: [{ label: "Play", url: "#" }],
+    details: thrall,
+    links: [{ label: "Play", url: thrall.itchUrl }],
   },
   {
     id: "social-grip",
@@ -32,7 +40,7 @@ export const PLACES = [
     tagline: "Project",
     image: "GameLogos/TheSocialGrip.png",
     text: "Backend developer and AI programmer. I made all things AI behaviour.",
-    links: [{ label: "Play", url: "#" }],
+    links: [],
   },
   {
     id: "bullet-dance",
@@ -43,7 +51,8 @@ export const PLACES = [
     tagline: "Project",
     image: "GameLogos/BulletDance.png",
     text: "Backend developer and player character developer. I made both the game and the player run.",
-    links: [{ label: "Play", url: "#" }],
+    details: bulletDance,
+    links: [{ label: "Play", url: bulletDance.itchUrl }],
   },
   {
     id: "cosmosis",
@@ -54,30 +63,33 @@ export const PLACES = [
     tagline: "Project",
     image: "GameLogos/Cosmosis.png",
     text: "AI designer and creator. I made all things AI with both the behaviour and code. I was also in charge of making all things AI network compatable.",
-    links: [{ label: "Play", url: "#" }],
+    details: cosmosis,
+    links: [{ label: "Play", url: cosmosis.itchUrl }],
   },
   {
     id: "Coffe-Shop",
     kind: "building",
     building: "coffee",
-    group: "about",
+    group: "project",
     name: "Coffee Shop",
-    tagline: "About me",
-    image: "Icons/Self.png",
+    tagline: "Project · CO-OP Café Management Game",
+    image: "CoffeeShopGameImages/Slide1.png",
     text: "More intensive AI designer and creator. I made AI tools for the project with full focus on making it easier to develop and design for goal oriented actionplanning",
+    details: coffeeShop,
     links: [],
   },
   {
     id: "danielx4",
     kind: "npc",
-    at: { x: 10, y: 13 },
-    sprite: [3, 8],
+    at: { x: 17, y: 11 },
+    sprite: [0, 7],
     group: "project",
     name: "Daniel Daniel Daniel Daniel",
     tagline: "Project",
-    image: "GameLogos/Daniel.png",
+    image: "GameLogos/DanielDanielDanielDaniel.png",
     text: "Backend developer and world programmer. I made the world generate and that the game would run from start to finish.",
-    links: [{ label: "Play", url: "#" }],
+    details: danielX4,
+    links: [{ label: "Play", url: danielX4.itchUrl }],
   },
   {
     id: "contact",
@@ -87,7 +99,10 @@ export const PLACES = [
     name: "Post Office",
     tagline: "Contact",
     text: "I am available through LinkedIn and Email",
-    links: [{ label: "Email", url: "Mardunovich@gmail.com" }],
+    links: [
+      { label: "Email", url: "mailto:mardunovich@gmail.com" },
+      { label: "LinkedIn", url: "https://www.linkedin.com/in/daniel-mardunovich/" },
+    ],
   },
   {
     id: "cv",
@@ -96,8 +111,10 @@ export const PLACES = [
     group: "cv",
     name: "Town Hall",
     tagline: "CV / Résumé",
-    text: "TODO: One-line summary. Add your CV as public/cv.pdf and point the link at it.",
-    links: [{ label: "Download CV", url: "#" }],
+    image: "Icons/PDFPixel.png",
+    pixelIcon: true,
+    text: "Here you can find my CV.",
+    links: [{ label: "Download CV", url: "Me/ENGCVDanielMardunovich.pdf" }],
   },
   {
     id: "github",
@@ -124,6 +141,46 @@ export const PLACES = [
     pixelIcon: true,
     text: "Come visit my linked in page!",
     links: [{ label: "LinkedIn", url: "https://www.linkedin.com/in/daniel-mardunovich/" }],
+  },
+  {
+    id: "about",
+    kind: "npc",
+    at: { x: 16, y: 15 },
+    spriteImage: "Me/PixelMe16.png",
+    group: "about",
+    name: "Daniel",
+    tagline: "About me",
+    image: "Me/PixelMe.png",
+    pixelIcon: true,
+    text: aboutMe.summary,
+    details: aboutMe,
+    links: [],
+  },
+  {
+    id: "itchio",
+    kind: "npc",
+    at: { x: 23, y: 3 },
+    sprite: [4, 9],
+    group: "contact",
+    name: "itch.io",
+    tagline: "Social",
+    image: "Icons/Itchiopixel.png",
+    pixelIcon: true,
+    text: "Play my games on itch.io!",
+    links: [{ label: "itch.io", url: "https://sgtcatt.itch.io" }],
+  },
+  {
+    id: "instagram",
+    kind: "npc",
+    at: { x: 27, y: 6 },
+    sprite: [4, 8],
+    group: "contact",
+    name: "Instagram",
+    tagline: "Social",
+    image: "Icons/Instagrampixel.png",
+    pixelIcon: true,
+    text: "Follow me on Instagram!",
+    links: [{ label: "Instagram", url: "https://www.instagram.com/dannemardunovich/" }],
   },
 ];
 

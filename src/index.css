@@ -64,6 +64,16 @@ kbd {
   border-color: var(--accent);
 }
 
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
 .btn-alt {
   background: var(--paper-2);
   color: var(--ink);

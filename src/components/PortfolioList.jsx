@@ -4,7 +4,7 @@ import { asset } from "../town/sheets";
 const ORDER = ["project", "about", "contact", "cv"];
 
 /** Plain, scannable version of the site for people who don't want to play. */
-export default function PortfolioList({ places, onBack }) {
+export default function PortfolioList({ places, onBack, onDetails }) {
   return (
     <main className="list">
       <header className="list-header">
@@ -30,8 +30,13 @@ export default function PortfolioList({ places, onBack }) {
                   <div className="card-body">
                     <h3>{p.name}</h3>
                     <p>{p.text}</p>
-                    {p.links.length > 0 && (
+                    {(p.links.length > 0 || p.details) && (
                       <div className="dialog-actions">
+                        {p.details && (
+                          <button className="btn btn-primary" onClick={() => onDetails(p.id)}>
+                            {p.group === "about" ? "More about me" : "Open project page"}
+                          </button>
+                        )}
                         {p.links.map(link => (
                           <a key={link.label} className="btn" href={link.url} target="_blank" rel="noreferrer">
                             {link.label}
