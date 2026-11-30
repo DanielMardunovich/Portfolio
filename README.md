@@ -1,8 +1,10 @@
 # Daniel Mardunovich – Portfolio
 
-A portfolio site in the style of a turn-based tactics game. On every visit it generates a fresh battle map with wave function collapse: rivers, lakes and bridges, with units placed on top.
+A portfolio you can play. Walk around a small pixel-art town: NPCs are projects and socials, and buildings open things like *About me* (the coffee shop) or the CV (the town hall). Recruiters can skip the walking: the menu bar walks you straight to anything, and **Skip game** shows a plain list view.
 
-Built with React 19 and Vite, and drawn on a pixel-art `<canvas>`.
+Built with React 19 and Vite. The town is drawn on a `<canvas>` with Kenney's CC0 *Tiny Town*, *Tiny Battle* (water only) and *Tiny Dungeon* (characters) tiles.
+
+**Controls:** WASD / arrow keys or click/tap to walk · E / Enter / Space to talk · Esc to close.
 
 ## Development
 
@@ -16,26 +18,32 @@ npm run deploy   # build and publish dist/ to GitHub Pages
 
 The site is served from `/Portfolio/` (see `base` in `vite.config.js`), so asset paths are built with `import.meta.env.BASE_URL`.
 
+## Editing content
+
+All text, links and images live in **`src/content/places.js`**. Each entry is either
+an `npc` (placed at a tile with a sprite from `public/Units/peopleNShiz.png`) or a
+`building` (linked to a building id in `src/town/townMap.js`).
+
 ## Layout
 
 ```
 src/
-  App.jsx              root: map + title overlay
-  game/                game state (phase, turn, units)
-    GameProvider.jsx   context provider
-    gameContext.js     context + useGame() hook
-    phases.js          TITLE → MAP_INTRO → MAP_IDLE
-    units.js           unit factory and sprite coordinates
-    initialUnits.js    starting unit placement
-  map/
-    BattleMap.jsx      canvas component: loading, input, resize
-    render.js          drawing (tiles, units, cursor, grid)
-    wfc.js             map generator (WFC + river/bridge post-passes)
-    tiles.js           tile definitions and spawn weights
-    edges.js           hand-authored tile adjacency rules
-    symmetry.js        mirrors adjacency rules in both directions
-  ui/TitleOverlay.jsx  "click to continue" title screen
-public/                sprite sheets, project logos, social icons
+  App.jsx                 screens: title → town ↔ list view
+  content/places.js       ← all portfolio content
+  components/
+    TownGame.jsx          canvas + floating name labels
+    Hud.jsx               menu bar (Projects / About / Contact / CV / Skip)
+    Dialog.jsx            speech box
+    TitleScreen.jsx
+    PortfolioList.jsx     plain "skip the game" view
+  town/
+    townMap.js            the hand-built town (layers, buildings, collision)
+    engine.js             game loop: movement, camera, input, drawing
+    pathfind.js           BFS for click-to-walk
+    sheets.js             sprite-sheet loading and tile drawing
+  map/                    earlier wave-function-collapse map generator (not used by the town yet)
+public/
+  TileMap/                fantasyVillage.png, waterNStuff.png (+ older sheets)
+  Units/peopleNShiz.png   characters
+  GameLogos/, Icons/      project art and social icons
 ```
-
-To change the map, edit spawn weights in `tiles.js` and the allowed neighbours in `edges.js`. `enforceSymmetry` fills in the reverse rules automatically.
