@@ -1,4 +1,4 @@
-import { GameProvider } from "./game/GameContext";
+import { GameProvider } from "./game/GameProvider";
 import BattleMap from "./map/BattleMap";
 import TitleOverlay from "./ui/TitleOverlay";
 

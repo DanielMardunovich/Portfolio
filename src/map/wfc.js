@@ -1,10 +1,9 @@
-import { TILES } from "./tiles";
+import { TILES, TILE_BY_ID as TILE_LOOKUP } from "./tiles";
 import { EDGES } from "./edges";
 
 // --------------------------------------------------
 // Tile helpers
 // --------------------------------------------------
-const TILE_LOOKUP = Object.fromEntries(TILES.map(t => [t.id, t]));
 const ALL_TILE_IDS = TILES.map(t => t.id);
 
 const IS_RIVER = id => typeof id === "string" && id.startsWith("river");

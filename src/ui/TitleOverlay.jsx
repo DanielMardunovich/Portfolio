@@ -1,4 +1,4 @@
-import { useGame } from "../game/GameContext";
+import { useGame } from "../game/gameContext";
 import { PHASES } from "../game/phases";
 import "../styles/titleOverlay.css";
 

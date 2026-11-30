@@ -53,8 +53,9 @@ export const TILES = [
   { id: "bridge_lr", sx: 4, sy: 7, weight: 0 },
   { id: "bridge_tb", sx: 4, sy: 9, weight: 0 },
 
-
 ];
+
+export const TILE_BY_ID = Object.fromEntries(TILES.map(t => [t.id, t]));
 
 export const WALK_ARROW_TILES = 
 [

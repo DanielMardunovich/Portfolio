@@ -1,18 +1,6 @@
+/* Pixel-art canvas; size and scale are set from BattleMap.jsx. */
 .battle-map {
   position: fixed;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-}
-
-
-body {
-  margin: 0;
-  overflow: hidden;
-  background: #2b2f36;
-}
-
-.battle-map.MAP_INTRO,
-.battle-map.MAP_IDLE {
-  filter: none;
-  transform: scale(1.02);
 }
