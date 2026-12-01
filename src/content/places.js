@@ -40,7 +40,7 @@ export const PLACES = [
     tagline: "Project",
     image: "GameLogos/TheSocialGrip.png",
     text: "Backend developer and AI programmer. I made all things AI behaviour.",
-    links: [],
+    links: [{ label: "Play", url: "https://chonk-cats-productions.itch.io/the-social-grip-llama-drama" }],
   },
   {
     id: "bullet-dance",
