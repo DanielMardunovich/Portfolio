@@ -490,3 +490,294 @@
 @media (max-width: 900px) {
   .project-overview { padding:16px; }
 }
+
+/* =========================================================
+   Town theme: restyles the panel to match the rest of the site
+   (cream panels, dark-plum pixel borders, red accents, Pixelify).
+   The original rules above stay as the layout; this only changes the look.
+   ========================================================= */
+
+.info-panel,
+.info-panel-backdrop,
+.image-lightbox {
+  --ink: #3f2631;
+  --paper: #f4e4c1;
+  --paper-2: #e6cf9f;
+  --red: #c84c32;
+  --text-primary: var(--ink);
+  --text-secondary: #5b3f4a;
+  --accent: var(--red);
+  --accent-hover: var(--ink);
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+}
+
+.info-panel {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 0;
+  box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.info-panel-backdrop {
+  background-color: rgba(30, 20, 25, 0.6);
+}
+
+.info-panel-header {
+  background: var(--ink);
+  border-bottom: 4px solid var(--ink);
+  padding: 14px 28px;
+}
+
+.info-panel .info-panel-title {
+  color: var(--paper);
+  font-size: 28px;
+  text-shadow: none;
+  letter-spacing: 0.06em;
+}
+
+.info-panel-close {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--paper);
+  border-radius: 0;
+  font-weight: 700;
+}
+
+.info-panel-close:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.info-panel h2 {
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.info-panel h3 {
+  color: var(--red);
+}
+
+.info-panel p,
+.info-panel .description-text,
+.project-overview .description-text {
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* Hero slideshow */
+.hero-image,
+.hero-image.hero-full {
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper-2);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.slideshow,
+.slide-img {
+  background: var(--paper-2);
+  background-color: var(--paper-2);
+}
+
+.slide-btn {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0;
+  font: inherit;
+  font-size: 18px;
+}
+
+.slide-btn:hover {
+  background: var(--red);
+}
+
+.indicator {
+  border-radius: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.indicator.active {
+  background: var(--red);
+}
+
+/* Summary strip */
+.summary-strip {
+  background: var(--red);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+}
+
+.summary-strip p {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+/* Overview + details */
+.project-overview,
+.project-details {
+  background: var(--paper-2);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+}
+
+.project-overview h2,
+.project-details h2 {
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.detail-row {
+  border-top: 2px dashed rgba(63, 38, 49, 0.25);
+}
+
+.detail-label {
+  color: var(--red);
+  font-size: 15px;
+}
+
+.detail-value {
+  color: var(--ink);
+}
+
+.info-panel .btn,
+.info-panel .btn.itch {
+  background: var(--red);
+  color: var(--paper);
+  border: 3px solid var(--red);
+  border-radius: 0;
+  font-weight: 600;
+}
+
+.info-panel .btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Demo GIF */
+.media-gif {
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.media-placeholder,
+.code-empty {
+  color: var(--text-secondary);
+}
+
+/* Process images */
+.process-item {
+  background: var(--paper-2);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.process-item img {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  cursor: zoom-in;
+}
+
+.process-item figcaption {
+  color: var(--text-secondary);
+}
+
+/* Feature cards */
+.feature-card {
+  background: var(--paper-2);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.feature-card h3 {
+  color: var(--red);
+}
+
+.show-code-toggle {
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
+.show-code-toggle:hover,
+.show-code-toggle.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Code viewer stays dark for readable syntax colours, framed like the rest */
+.code-panel {
+  border: 4px solid var(--ink);
+  border-radius: 0;
+}
+
+.code-tabs {
+  background: var(--ink);
+}
+
+.code-tab {
+  font: inherit;
+  color: var(--paper);
+  border: 2px solid rgba(244, 228, 193, 0.35);
+  border-radius: 0;
+}
+
+.code-tab.active {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+/* Lightbox */
+.image-lightbox {
+  background: rgba(30, 20, 25, 0.8);
+}
+
+.image-lightbox-inner img {
+  border: 4px solid var(--paper);
+  border-radius: 0;
+}
+
+.image-lightbox-caption {
+  color: var(--paper);
+}
+
+.image-lightbox-close {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .info-panel {
+    width: 100%;
+  }
+
+  .info-panel .info-panel-title {
+    font-size: 22px;
+  }
+
+  .hero-image,
+  .hero-image.hero-full {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}

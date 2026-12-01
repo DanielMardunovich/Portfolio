@@ -77,20 +77,33 @@ export default function PortfolioList({ places, onBack, onDetails }) {
       <div className="list-layout">
         <section className="list-projects" aria-label="Projects">
           <div className="list-grid">
-            {projects.map(p => (
-              <article key={p.id} className="card panel">
-                {p.image && <img className="card-img" src={asset(p.image)} alt="" loading="lazy" />}
-                <div className="card-body">
-                  <h3>{p.name}</h3>
-                  <p>{p.text}</p>
-                  <Links
-                    links={p.links}
-                    onDetails={p.details ? () => onDetails(p.id) : null}
-                    detailsLabel="Project page"
-                  />
-                </div>
-              </article>
-            ))}
+            {projects.map(p => {
+              const open = p.details ? () => onDetails(p.id) : null;
+              const content = (
+                <>
+                  {p.image && <img className="card-img" src={asset(p.image)} alt="" loading="lazy" />}
+                  <span className="card-text">
+                    <span className="card-title">{p.name}</span>
+                    <span className="card-desc">{p.text}</span>
+                  </span>
+                </>
+              );
+              return (
+                <article key={p.id} className={`card panel${open ? " is-clickable" : ""}`}>
+                  {/* The whole card opens the project page; Play stays a separate link. */}
+                  {open ? (
+                    <button className="card-main" onClick={open} aria-label={`Open ${p.name} project page`}>
+                      {content}
+                    </button>
+                  ) : (
+                    <div className="card-main">{content}</div>
+                  )}
+                  <div className="card-actions">
+                    <Links links={p.links} onDetails={open} detailsLabel="Project page" />
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 

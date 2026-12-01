@@ -459,20 +459,53 @@ kbd {
   background: var(--paper-2);
 }
 
-.card-body {
+.card-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+button.card-main {
+  cursor: pointer;
+}
+
+.card.is-clickable {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.card.is-clickable:hover,
+.card.is-clickable:focus-within {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35);
+}
+
+.card.is-clickable:hover .card-title {
+  color: var(--accent);
+}
+
+.card-text {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1;
-  padding: 10px 12px 12px;
+  padding: 10px 12px 0;
 }
 
-.card-body h3 {
-  margin: 0;
+.card-actions {
+  padding: 8px 12px 12px;
+}
+
+.card-title {
   font-size: 19px;
+  font-weight: 600;
 }
 
-.card-body p {
+.card-desc {
   margin: 0;
   font-size: 15px;
   line-height: 1.3;
@@ -482,7 +515,7 @@ kbd {
   overflow: hidden;
 }
 
-.card-body .dialog-actions,
+.card-actions .dialog-actions,
 .side-card .dialog-actions {
   gap: 6px;
   margin-top: auto;
