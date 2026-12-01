@@ -54,7 +54,7 @@ export default function App() {
         paused={screen !== "town" || !!openPlace || !!detailsPlace}
         onOpen={setOpenId}
       />
-      {screen === "title" && <TitleScreen onStart={start} onSkip={skip} />}
+      {screen === "title" && <TitleScreen places={PLACES} onStart={start} onSkip={skip} />}
       {screen === "town" && <Hud places={PLACES} onSelect={select} onSkip={skip} />}
       {openPlace && <Dialog place={openPlace} onClose={closeDialog} onDetails={() => showDetails(openPlace.id)} />}
       {infoPanel}
