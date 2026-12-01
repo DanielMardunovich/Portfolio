@@ -8,7 +8,10 @@ export const TOWN_W = 30;
 export const TOWN_H = 18;
 
 const v = (c, r) => ["village", c, r];
-const coffee = (c, r) => ["coffee", c, r];
+
+/** Rows of tile refs for a whole custom building sheet (`cols`×`rows` tiles). */
+const sheetBuilding = (sheet, cols = 3, rows = 3) =>
+  Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => [sheet, c, r]));
 const w = (c, r) => ["water", c, r];
 
 // Deterministic PRNG so the grass pattern is the same on every visit.
@@ -49,12 +52,13 @@ function stamp(layer, x, y, rows) {
 
 // 3×3 houses. Door is bottom-middle.
 const HOUSE_STYLES = {
-  // Custom building: brown roof, coffee-cup sign, striped awning.
-  coffee: [
-    [coffee(0, 0), coffee(1, 0), coffee(2, 0)],
-    [coffee(0, 1), coffee(1, 1), coffee(2, 1)],
-    [coffee(0, 2), coffee(1, 2), coffee(2, 2)],
-  ],
+  // Custom buildings with brand-coloured roofs and roof signs.
+  coffee: sheetBuilding("coffee"),
+  github: sheetBuilding("github"),
+  itch: sheetBuilding("itch"),
+  instagram: sheetBuilding("instagram"),
+  post: sheetBuilding("post"),
+  linkedin: sheetBuilding("linkedin"),
   red: [
     [v(4, 4), v(5, 4), v(6, 4)],
     [v(4, 5), v(5, 5), v(6, 5)],
@@ -77,13 +81,6 @@ const HOUSE_STYLES = {
   ],
 };
 
-const TOWN_HALL = [
-  [v(0, 8), v(1, 8), v(1, 8), v(1, 8), v(2, 8)],
-  [v(0, 9), v(1, 9), v(1, 9), v(1, 9), v(2, 9)],
-  [v(3, 8), v(4, 8), v(4, 8), v(4, 8), v(6, 8)],
-  [v(6, 10), v(3, 9), v(4, 9), v(5, 10), v(6, 10)],
-  [v(6, 10), v(3, 10), v(4, 10), v(6, 10), v(6, 10)],
-];
 
 // Tall trees are two tiles: [top, trunk]; bushes are one. (The sheet's
 // small one-tile trees look cut off next to the tall ones, so they're unused.)
@@ -149,13 +146,16 @@ export function buildTown() {
   };
   const WEST = ROAD_X - 3; // houses flush against the street
   const EAST = ROAD_X + 4;
-  addBuilding("west-1", WEST, 1, HOUSE_STYLES.coffee, 1, { labelAbove: true }); // the Coffee Shop
-  addBuilding("west-2", WEST, 5, HOUSE_STYLES.grayGable, 1);
-  addBuilding("west-3", WEST, 9, HOUSE_STYLES.gray, 1);
-  addBuilding("west-4", WEST, 13, HOUSE_STYLES.redGable, 1);
-  addBuilding("east-hall", EAST, 1, TOWN_HALL, 1);
-  addBuilding("east-2", EAST, 8, HOUSE_STYLES.redGable, 1);
-  addBuilding("east-3", EAST, 13, HOUSE_STYLES.red, 1);
+  // Each slot has the look of the place assigned to it in places.js.
+  // Labels go above these buildings so they don't cover the roof signs.
+  const above = { labelAbove: true };
+  addBuilding("west-1", WEST, 1, HOUSE_STYLES.coffee, 1, above); // Coffee Shop
+  addBuilding("west-2", WEST, 5, HOUSE_STYLES.github, 1, above); // GitHub
+  addBuilding("west-3", WEST, 9, HOUSE_STYLES.itch, 1, above); // itch.io
+  addBuilding("west-4", WEST, 13, HOUSE_STYLES.instagram, 1, above); // Instagram
+  addBuilding("east-hall", EAST, 1, sheetBuilding("hall", 5, 5), 1, above); // Town Hall (CV)
+  addBuilding("east-2", EAST, 8, HOUSE_STYLES.post, 1, above); // Post Office
+  addBuilding("east-3", EAST, 13, HOUSE_STYLES.linkedin, 1, above); // LinkedIn
 
   // Fenced garden, open at the bottom middle. Uses the sheet's corner and
   // side pieces so the rails join up.

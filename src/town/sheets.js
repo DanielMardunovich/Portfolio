@@ -6,7 +6,14 @@ const SHEET_FILES = {
   village: "TileMap/fantasyVillage.png",
   water: "TileMap/waterNStuff.png",
   people: "Units/peopleNShiz.png",
-  coffee: "TileMap/coffeeShop.png", // custom 3×3 Coffee Shop building
+  // Custom branded buildings (3×3, Town Hall 5×5) in the Tiny Town style.
+  coffee: "TileMap/coffeeShop.png",
+  github: "TileMap/githubHouse.png",
+  itch: "TileMap/itchHouse.png",
+  instagram: "TileMap/instagramHouse.png",
+  post: "TileMap/postOffice.png",
+  linkedin: "TileMap/linkedinHouse.png",
+  hall: "TileMap/townHall.png",
 };
 
 export const asset = path => `${import.meta.env.BASE_URL}${path}`;
