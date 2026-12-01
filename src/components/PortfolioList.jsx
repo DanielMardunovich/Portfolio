@@ -75,8 +75,7 @@ export default function PortfolioList({ places, onBack, onDetails }) {
       </header>
 
       <div className="list-layout">
-        <section className="list-projects" aria-labelledby="list-projects-title">
-          <h2 id="list-projects-title">Projects</h2>
+        <section className="list-projects" aria-label="Projects">
           <div className="list-grid">
             {projects.map(p => (
               <article key={p.id} className="card panel">
