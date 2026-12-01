@@ -78,7 +78,15 @@ const TOWN_HALL = [
   [v(6, 10), v(3, 10), v(4, 10), v(6, 10), v(6, 10)],
 ];
 
-const TREES = [v(4, 1), v(5, 0), v(3, 0), v(4, 2)];
+// Tall trees are two tiles: [top, trunk]. Small ones and bushes are one.
+const TREES = [
+  [v(4, 0), v(4, 1)], // tall green
+  [v(5, 0)], // bush
+  [v(3, 0), v(3, 1)], // tall orange
+  [v(4, 2)], // small green
+  [v(3, 2)], // small orange
+];
+const SMALL_TREE = [v(4, 2)];
 const TREE_SPOTS = [
   [0, 0], [8, 0], [7, 7], [9, 8], [8, 10], [1, 8], [3, 9], [9, 16], [8, 17],
   [22, 0], [25, 2], [28, 1], [23, 7], [27, 6], [21, 11], [24, 12], [28, 10],
@@ -169,8 +177,18 @@ export function buildTown() {
   objects.set(key(3, 2), MUSHROOM);
   walkableObjects.add(key(3, 2));
 
+  // `[x, y]` is the trunk tile; a tall tree's top goes on the tile above
+  // (walkable, drawn under characters). No room above → small tree.
+  const isFree = (x, y) => y >= 0 && !objects.has(key(x, y)) && !terrain.has(key(x, y));
   TREE_SPOTS.forEach(([x, y], i) => {
-    if (!objects.has(key(x, y)) && !terrain.has(key(x, y))) objects.set(key(x, y), TREES[i % TREES.length]);
+    if (!isFree(x, y)) return;
+    let tree = TREES[i % TREES.length];
+    if (tree.length === 2 && !isFree(x, y - 1)) tree = SMALL_TREE;
+    if (tree.length === 2) {
+      objects.set(key(x, y - 1), tree[0]);
+      walkableObjects.add(key(x, y - 1));
+    }
+    objects.set(key(x, y), tree[tree.length - 1]);
   });
 
   // Props around town.
