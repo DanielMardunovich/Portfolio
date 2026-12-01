@@ -21,7 +21,7 @@ export const PLACES = [
     id: "thrall",
     kind: "npc",
     at: { x: 14, y: 3 },
-    sprite: [3, 7],
+    spriteImage: "Units/ThrallNpc.png", // Thrall knight
     group: "project",
     name: "Thrall",
     tagline: "Project",
@@ -47,7 +47,7 @@ export const PLACES = [
     id: "cosmosis",
     kind: "npc",
     at: { x: 15, y: 12 },
-    sprite: [1, 9],
+    spriteImage: "Units/CosmosisNpc.png", // Cosmosis creature
     group: "project",
     name: "Cosmosis",
     tagline: "Project",
@@ -72,7 +72,7 @@ export const PLACES = [
     id: "danielx4",
     kind: "npc",
     at: { x: 15, y: 7 },
-    sprite: [0, 7],
+    spriteImage: "Units/DanielX4Npc.png", // Daniel x4 orb
     group: "project",
     name: "Daniel Daniel Daniel Daniel",
     tagline: "Project",
