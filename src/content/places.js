@@ -85,7 +85,7 @@ export const PLACES = [
     id: "social-grip",
     kind: "npc",
     at: { x: 7, y: 13 },
-    sprite: [3, 8],
+    spriteImage: "Units/SocialGripLlama.png", // Llama Drama llama
     group: "project",
     name: "The Social Grip",
     tagline: "Project",
