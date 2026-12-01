@@ -14,7 +14,7 @@ const KEY_DIRS = {
 };
 const INTERACT_KEYS = new Set(["e", "E", "Enter", " "]);
 
-const HUD_CSS_PX = 72; // space kept clear for the menu bar at the top
+const HUD_CSS_PX = 100; // space kept clear for the menu bar (and labels just below it) at the top
 
 /** Picks an integer zoom that shows roughly 24×15 tiles, never below 2×. */
 function pickScale(cssW, cssH) {
@@ -55,7 +55,7 @@ function resolvePlaces(map, places) {
       tiles,
       standOn: [{ x: b.door.x, y: b.door.y + 1 }],
       focus: b.door,
-      anchor: { x: (b.x + b.w / 2) * TILE, y: (b.y + 1) * TILE + 2 }, // on the roof
+      anchor: { x: (b.x + b.w / 2) * TILE, y: b.labelAbove ? b.y * TILE - 2 : (b.y + 1) * TILE + 2 },
     };
   });
 }

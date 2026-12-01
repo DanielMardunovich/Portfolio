@@ -6,6 +6,7 @@ const SHEET_FILES = {
   village: "TileMap/fantasyVillage.png",
   water: "TileMap/waterNStuff.png",
   people: "Units/peopleNShiz.png",
+  coffee: "TileMap/coffeeShop.png", // custom 3×3 Coffee Shop building
 };
 
 export const asset = path => `${import.meta.env.BASE_URL}${path}`;

@@ -8,6 +8,7 @@ export const TOWN_W = 30;
 export const TOWN_H = 18;
 
 const v = (c, r) => ["village", c, r];
+const coffee = (c, r) => ["coffee", c, r];
 const w = (c, r) => ["water", c, r];
 
 // Deterministic PRNG so the grass pattern is the same on every visit.
@@ -48,6 +49,12 @@ function stamp(layer, x, y, rows) {
 
 // 3×3 houses. Door is bottom-middle.
 const HOUSE_STYLES = {
+  // Custom building: brown roof, coffee-cup sign, striped awning.
+  coffee: [
+    [coffee(0, 0), coffee(1, 0), coffee(2, 0)],
+    [coffee(0, 1), coffee(1, 1), coffee(2, 1)],
+    [coffee(0, 2), coffee(1, 2), coffee(2, 2)],
+  ],
   red: [
     [v(4, 4), v(5, 4), v(6, 4)],
     [v(4, 5), v(5, 5), v(6, 5)],
@@ -127,11 +134,13 @@ export function buildTown() {
   // Buildings line both sides of the street. Slot ids are what
   // `building:` in places.js refers to.
   const buildings = [];
-  const addBuilding = (id, x, y, rows, doorDx) => {
+  // `labelAbove`: put the name label above the building instead of on the
+  // roof (for buildings with a roof sign the label would cover).
+  const addBuilding = (id, x, y, rows, doorDx, { labelAbove = false } = {}) => {
     stamp(objects, x, y, rows);
     const height = rows.length;
     const door = { x: x + doorDx, y: y + height - 1 };
-    buildings.push({ id, x, y, w: rows[0].length, h: height, door });
+    buildings.push({ id, x, y, w: rows[0].length, h: height, door, labelAbove });
 
     // Stepping stones from the doorstep to the street.
     const step = door.y + 1;
@@ -140,7 +149,7 @@ export function buildTown() {
   };
   const WEST = ROAD_X - 3; // houses flush against the street
   const EAST = ROAD_X + 4;
-  addBuilding("west-1", WEST, 1, HOUSE_STYLES.red, 1);
+  addBuilding("west-1", WEST, 1, HOUSE_STYLES.coffee, 1, { labelAbove: true }); // the Coffee Shop
   addBuilding("west-2", WEST, 5, HOUSE_STYLES.grayGable, 1);
   addBuilding("west-3", WEST, 9, HOUSE_STYLES.gray, 1);
   addBuilding("west-4", WEST, 13, HOUSE_STYLES.redGable, 1);
