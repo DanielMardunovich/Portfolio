@@ -34,7 +34,7 @@ export const PLACES = [
     id: "bullet-dance",
     kind: "npc",
     at: { x: 14, y: 9 },
-    sprite: [4, 9],
+    spriteImage: "Units/BulletDanceHero.png", // the Bullet Dance main character
     group: "project",
     name: "Bullet Dance",
     tagline: "Project",
