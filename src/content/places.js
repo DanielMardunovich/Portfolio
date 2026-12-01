@@ -20,7 +20,7 @@ export const PLACES = [
   {
     id: "thrall",
     kind: "npc",
-    at: { x: 14, y: 10 },
+    at: { x: 14, y: 3 },
     sprite: [3, 7],
     group: "project",
     name: "Thrall",
@@ -45,7 +45,7 @@ export const PLACES = [
   {
     id: "bullet-dance",
     kind: "npc",
-    at: { x: 10, y: 11 },
+    at: { x: 14, y: 9 },
     sprite: [4, 9],
     group: "project",
     name: "Bullet Dance",
@@ -58,7 +58,7 @@ export const PLACES = [
   {
     id: "cosmosis",
     kind: "npc",
-    at: { x: 20, y: 10 },
+    at: { x: 15, y: 12 },
     sprite: [1, 9],
     group: "project",
     name: "Cosmosis",
@@ -71,7 +71,7 @@ export const PLACES = [
   {
     id: "Coffe-Shop",
     kind: "building",
-    building: "coffee",
+    building: "west-1",
     group: "project",
     name: "Coffee Shop",
     tagline: "Project · CO-OP Café Management Game",
@@ -83,7 +83,7 @@ export const PLACES = [
   {
     id: "danielx4",
     kind: "npc",
-    at: { x: 17, y: 11 },
+    at: { x: 15, y: 7 },
     sprite: [0, 7],
     group: "project",
     name: "Daniel Daniel Daniel Daniel",
@@ -96,7 +96,7 @@ export const PLACES = [
   {
     id: "contact",
     kind: "building",
-    building: "post-office",
+    building: "east-2",
     group: "contact",
     name: "Post Office",
     tagline: "Contact",
@@ -109,7 +109,7 @@ export const PLACES = [
   {
     id: "cv",
     kind: "building",
-    building: "town-hall",
+    building: "east-hall",
     group: "cv",
     name: "Town Hall",
     tagline: "CV / Résumé",
@@ -124,7 +124,7 @@ export const PLACES = [
   {
     id: "github",
     kind: "building",
-    building: "house-2",
+    building: "west-2",
     group: "contact",
     name: "GitHub",
     tagline: "Social",
@@ -136,7 +136,7 @@ export const PLACES = [
   {
     id: "linkedin",
     kind: "building",
-    building: "road-1",
+    building: "east-3",
     group: "contact",
     name: "LinkedIn",
     tagline: "Social",
@@ -148,7 +148,7 @@ export const PLACES = [
   {
     id: "about",
     kind: "npc",
-    at: { x: 16, y: 15 },
+    at: { x: 14, y: 15 },
     spriteImage: "Me/PixelMe16.png",
     group: "about",
     name: "Daniel",
@@ -162,7 +162,7 @@ export const PLACES = [
   {
     id: "itchio",
     kind: "building",
-    building: "house-3",
+    building: "west-3",
     group: "contact",
     name: "itch.io",
     tagline: "Social",
@@ -174,7 +174,7 @@ export const PLACES = [
   {
     id: "instagram",
     kind: "building",
-    building: "road-2",
+    building: "west-4",
     group: "contact",
     name: "Instagram",
     tagline: "Social",

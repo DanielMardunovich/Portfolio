@@ -462,6 +462,11 @@ kbd {
     top: 8px;
   }
 
+  .town-label {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
+
   .hud {
     flex-wrap: nowrap;
     gap: 0;

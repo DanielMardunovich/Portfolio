@@ -55,7 +55,7 @@ function resolvePlaces(map, places) {
       tiles,
       standOn: [{ x: b.door.x, y: b.door.y + 1 }],
       focus: b.door,
-      anchor: { x: (b.x + b.w / 2) * TILE, y: b.y * TILE - 2 },
+      anchor: { x: (b.x + b.w / 2) * TILE, y: (b.y + 1) * TILE + 2 }, // on the roof
     };
   });
 }

@@ -80,11 +80,13 @@ const TOWN_HALL = [
 
 const TREES = [v(4, 1), v(5, 0), v(3, 0), v(4, 2)];
 const TREE_SPOTS = [
-  [0, 0], [8, 0], [9, 1], [10, 1], [12, 2], [17, 1], [19, 2], [21, 1],
-  [1, 8], [3, 9], [7, 9], [29, 8], [26, 10], [23, 12], [28, 12],
-  [27, 15], [10, 16], [8, 15],
+  [0, 0], [8, 0], [7, 7], [9, 8], [8, 10], [1, 8], [3, 9], [9, 16], [8, 17],
+  [22, 0], [25, 2], [28, 1], [23, 7], [27, 6], [21, 11], [24, 12], [28, 10],
+  [22, 16], [26, 15], [29, 17], [20, 17], [29, 5],
 ];
 
+const ROAD_X = 13; // left edge of the 4-tile main street
+const STONES = v(7, 3);
 const PLANT = v(5, 1);
 const MUSHROOM = v(5, 2);
 
@@ -103,58 +105,63 @@ export function buildTown() {
     }
   }
 
-  // Lake (water sheet) and the dirt plaza.
+  // Lake (water sheet), bottom-left.
   nineSlice(terrain, 0, 11, 7, 7, w, [0, 1]);
-  nineSlice(terrain, 9, 8, 13, 6, v, [0, 1]);
 
-  // Road south out of the plaza, joined with inner-corner tiles.
-  terrain.set(key(13, 13), v(5, 3));
-  terrain.set(key(16, 13), v(6, 3));
-  for (let y = 13; y < TOWN_H; y++) {
-    terrain.set(key(14, y), v(1, 2));
-    terrain.set(key(15, y), v(1, 2));
-    if (y > 13) {
-      terrain.set(key(13, y), v(0, 2));
-      terrain.set(key(16, y), v(2, 2));
-    }
+  // Main street: runs off the map at the top and bottom.
+  for (let y = 0; y < TOWN_H; y++) {
+    terrain.set(key(ROAD_X, y), v(0, 2));
+    terrain.set(key(ROAD_X + 1, y), v(1, 2));
+    terrain.set(key(ROAD_X + 2, y), v(1, 2));
+    terrain.set(key(ROAD_X + 3, y), v(2, 2));
   }
 
-  // Buildings. Each has an id that content entries refer to.
+  // Buildings line both sides of the street. Slot ids are what
+  // `building:` in places.js refers to.
   const buildings = [];
   const addBuilding = (id, x, y, rows, doorDx) => {
     stamp(objects, x, y, rows);
     const height = rows.length;
-    buildings.push({
-      id,
-      x,
-      y,
-      w: rows[0].length,
-      h: height,
-      door: { x: x + doorDx, y: y + height - 1 },
-    });
-  };
-  addBuilding("coffee", 9, 5, HOUSE_STYLES.red, 1);
-  addBuilding("house-2", 13, 5, HOUSE_STYLES.grayGable, 1);
-  addBuilding("house-3", 17, 5, HOUSE_STYLES.gray, 1);
-  addBuilding("post-office", 21, 5, HOUSE_STYLES.redGable, 1);
-  addBuilding("town-hall", 24, 1, TOWN_HALL, 1);
-  // Two houses beside the road into town.
-  addBuilding("road-1", 18, 14, HOUSE_STYLES.red, 1);
-  addBuilding("road-2", 22, 14, HOUSE_STYLES.grayGable, 1);
+    const door = { x: x + doorDx, y: y + height - 1 };
+    buildings.push({ id, x, y, w: rows[0].length, h: height, door });
 
-  // Fenced garden, open at the bottom middle.
-  for (let x = 1; x < 7; x++) {
-    objects.set(key(x, 1), v(9, 6));
-    if (x !== 3 && x !== 4) objects.set(key(x, 6), v(9, 6));
+    // Stepping stones from the doorstep to the street.
+    const step = door.y + 1;
+    const [from, to] = door.x < ROAD_X ? [door.x, ROAD_X - 1] : [ROAD_X + 4, door.x];
+    for (let sx = from; sx <= to; sx++) terrain.set(key(sx, step), STONES);
+  };
+  const WEST = ROAD_X - 3; // houses flush against the street
+  const EAST = ROAD_X + 4;
+  addBuilding("west-1", WEST, 1, HOUSE_STYLES.red, 1);
+  addBuilding("west-2", WEST, 5, HOUSE_STYLES.grayGable, 1);
+  addBuilding("west-3", WEST, 9, HOUSE_STYLES.gray, 1);
+  addBuilding("west-4", WEST, 13, HOUSE_STYLES.redGable, 1);
+  addBuilding("east-hall", EAST, 1, TOWN_HALL, 1);
+  addBuilding("east-2", EAST, 8, HOUSE_STYLES.redGable, 1);
+  addBuilding("east-3", EAST, 13, HOUSE_STYLES.red, 1);
+
+  // Fenced garden, open at the bottom middle. Uses the sheet's corner and
+  // side pieces so the rails join up.
+  const FENCE = {
+    tl: v(8, 3), tr: v(10, 3), bl: v(8, 5), br: v(10, 5),
+    h: v(9, 6), left: v(8, 4), right: v(10, 4),
+    endL: v(10, 6), endR: v(8, 6), // rail ends either side of the gate
+  };
+  const [gx0, gy0, gx1, gy1] = [0, 1, 7, 6];
+  for (let x = gx0 + 1; x < gx1; x++) {
+    objects.set(key(x, gy0), FENCE.h);
+    if (x !== 3 && x !== 4) objects.set(key(x, gy1), FENCE.h);
   }
-  for (let y = 2; y < 6; y++) {
-    objects.set(key(0, y), v(11, 4));
-    objects.set(key(7, y), v(11, 4));
+  objects.set(key(2, gy1), FENCE.endL);
+  objects.set(key(5, gy1), FENCE.endR);
+  for (let y = gy0 + 1; y < gy1; y++) {
+    objects.set(key(gx0, y), FENCE.left);
+    objects.set(key(gx1, y), FENCE.right);
   }
-  objects.set(key(0, 1), v(8, 6));
-  objects.set(key(7, 1), v(10, 6));
-  objects.set(key(0, 6), v(8, 6));
-  objects.set(key(7, 6), v(10, 6));
+  objects.set(key(gx0, gy0), FENCE.tl);
+  objects.set(key(gx1, gy0), FENCE.tr);
+  objects.set(key(gx0, gy1), FENCE.bl);
+  objects.set(key(gx1, gy1), FENCE.br);
   for (const [x, y] of [[2, 3], [4, 3], [5, 4], [2, 4]]) {
     objects.set(key(x, y), PLANT);
     walkableObjects.add(key(x, y));
@@ -163,14 +170,14 @@ export function buildTown() {
   walkableObjects.add(key(3, 2));
 
   TREE_SPOTS.forEach(([x, y], i) => {
-    if (!objects.has(key(x, y))) objects.set(key(x, y), TREES[i % TREES.length]);
+    if (!objects.has(key(x, y)) && !terrain.has(key(x, y))) objects.set(key(x, y), TREES[i % TREES.length]);
   });
 
-  // Plaza props.
-  objects.set(key(11, 9), v(11, 6)); // signpost
-  objects.set(key(19, 9), v(8, 8)); // well
-  objects.set(key(12, 12), v(11, 7)); // archery target
-  objects.set(key(20, 12), v(10, 7)); // beehive
+  // Props around town.
+  objects.set(key(ROAD_X - 1, 17), v(11, 6)); // signpost at the south entrance
+  objects.set(key(24, 9), v(8, 8)); // well
+  objects.set(key(23, 4), v(11, 7)); // archery target
+  objects.set(key(27, 13), v(10, 7)); // beehive
 
   // Collision grid.
   const solid = Array.from({ length: TOWN_H }, (_, y) =>
@@ -188,7 +195,7 @@ export function buildTown() {
     layers: [ground, terrain, objects],
     solid,
     buildings,
-    spawn: { x: 14, y: 16 },
+    spawn: { x: ROAD_X + 1, y: TOWN_H - 1 },
   };
 }
 
