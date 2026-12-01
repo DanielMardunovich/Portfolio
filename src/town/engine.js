@@ -60,15 +60,65 @@ function resolvePlaces(map, places) {
   });
 }
 
+// Tiles of scenery drawn around the map on every side, so scrolling past the
+// edge (or a screen bigger than the town) shows more countryside instead of
+// flat colour. The main street carries on off the top and bottom.
+const MARGIN = 8;
+const GRASS_TILES = [["village", 0, 0], ["village", 1, 0], ["village", 2, 0]];
+const ROAD_TILES = new Set(["village,0,2", "village,1,2", "village,2,2"]);
+const SCENERY = [
+  [["village", 4, 0], ["village", 4, 1]], // tall green tree (top, trunk)
+  [["village", 5, 0]], // bush
+  [["village", 3, 0], ["village", 3, 1]], // tall orange tree
+];
+
 function prerenderMap(map, sheets) {
   const canvas = document.createElement("canvas");
-  canvas.width = map.width * TILE;
-  canvas.height = map.height * TILE;
+  canvas.width = (map.width + MARGIN * 2) * TILE;
+  canvas.height = (map.height + MARGIN * 2) * TILE;
   const ctx = canvas.getContext("2d");
+  const at = (x, y) => [(x + MARGIN) * TILE, (y + MARGIN) * TILE];
+
+  // Countryside: grass with the same mix of tufts and flowers as the town.
+  const terrain = map.layers[1];
+  for (let y = -MARGIN; y < map.height + MARGIN; y++) {
+    for (let x = -MARGIN; x < map.width + MARGIN; x++) {
+      if (x >= 0 && y >= 0 && x < map.width && y < map.height) continue;
+      const h = Math.abs(Math.imul(x * 73856093 ^ y * 19349663, 2654435761)) % 100;
+      drawTile(ctx, sheets, h < 70 ? GRASS_TILES[0] : h < 93 ? GRASS_TILES[1] : GRASS_TILES[2], ...at(x, y));
+    }
+  }
+  // The main street continues past the top and bottom edges.
+  for (let x = 0; x < map.width; x++) {
+    for (const [edge, from, to] of [[0, -MARGIN, 0], [map.height - 1, map.height, map.height + MARGIN]]) {
+      const ref = terrain.get(`${x},${edge}`);
+      if (!ref || !ROAD_TILES.has(ref.join(","))) continue;
+      for (let y = from; y < to; y++) drawTile(ctx, sheets, ref, ...at(x, y));
+    }
+  }
+
+  // A few trees and bushes dotted around the countryside (never on the road,
+  // and not right against the town edge).
+  const roadCols = new Set();
+  for (let x = 0; x < map.width; x++) {
+    const ref = terrain.get(`${x},0`);
+    if (ref && ROAD_TILES.has(ref.join(","))) roadCols.add(x);
+  }
+  for (let y = -MARGIN + 1; y < map.height + MARGIN; y++) {
+    for (let x = -MARGIN; x < map.width + MARGIN; x++) {
+      const outside = x < -1 || y < -1 || x > map.width || y > map.height;
+      if (!outside || roadCols.has(x)) continue;
+      const h = Math.abs(Math.imul(x * 2654435761 ^ y * 40503, 97531)) % 100;
+      if (h >= 6) continue;
+      const tree = SCENERY[h % SCENERY.length];
+      tree.forEach((ref, i) => drawTile(ctx, sheets, ref, ...at(x, y - (tree.length - 1 - i))));
+    }
+  }
+
   for (const layer of map.layers) {
     for (const [k, ref] of layer) {
       const { x, y } = parseKey(k);
-      drawTile(ctx, sheets, ref, x * TILE, y * TILE);
+      drawTile(ctx, sheets, ref, ...at(x, y));
     }
   }
   return canvas;
@@ -189,7 +239,7 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
   function draw(time) {
     ctx.fillStyle = GRASS;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(mapCanvas, -camera.x, -camera.y);
+    ctx.drawImage(mapCanvas, -camera.x - MARGIN * TILE, -camera.y - MARGIN * TILE);
 
     // Characters, back to front.
     const p = playerPixel();
