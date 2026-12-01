@@ -82,7 +82,7 @@ const TREES = [v(4, 1), v(5, 0), v(3, 0), v(4, 2)];
 const TREE_SPOTS = [
   [0, 0], [8, 0], [9, 1], [10, 1], [12, 2], [17, 1], [19, 2], [21, 1],
   [1, 8], [3, 9], [7, 9], [29, 8], [26, 10], [23, 12], [28, 12],
-  [27, 15], [24, 16], [20, 16], [10, 16], [8, 15],
+  [27, 15], [10, 16], [8, 15],
 ];
 
 const PLANT = v(5, 1);
@@ -138,6 +138,9 @@ export function buildTown() {
   addBuilding("house-3", 17, 5, HOUSE_STYLES.gray, 1);
   addBuilding("post-office", 21, 5, HOUSE_STYLES.redGable, 1);
   addBuilding("town-hall", 24, 1, TOWN_HALL, 1);
+  // Two houses beside the road into town.
+  addBuilding("road-1", 18, 14, HOUSE_STYLES.red, 1);
+  addBuilding("road-2", 22, 14, HOUSE_STYLES.grayGable, 1);
 
   // Fenced garden, open at the bottom middle.
   for (let x = 1; x < 7; x++) {
