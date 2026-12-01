@@ -188,7 +188,8 @@ export const PLACES = [
   },
 ];
 
-export const PLAYER_SPRITE = [4, 7];
+// The player: a 16×16 image (or [column, row] in the people sheet).
+export const PLAYER_SPRITE = "Units/Hero.png";
 
 export const GROUP_LABELS = {
   project: "Projects",

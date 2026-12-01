@@ -28,7 +28,9 @@ export default function TownGame({ ref, places, paused, onOpen }) {
   useEffect(() => {
     let cancelled = false;
 
-    loadSheets(places.filter(p => p.spriteImage).map(p => p.spriteImage))
+    const images = places.filter(p => p.spriteImage).map(p => p.spriteImage);
+    if (typeof PLAYER_SPRITE === "string") images.push(PLAYER_SPRITE);
+    loadSheets(images)
       .then(sheets => {
         if (cancelled) return;
         const engine = createEngine({

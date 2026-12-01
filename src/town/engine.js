@@ -124,6 +124,14 @@ function prerenderMap(map, sheets) {
   return canvas;
 }
 
+/** Soft pixel shadow under the player, so the main character stands out. */
+function drawShadow(ctx, x, y) {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+  ctx.fillRect(x + 3, y + 14, 10, 1);
+  ctx.fillRect(x + 2, y + 15, 12, 1);
+  ctx.fillRect(x + 3, y + 16, 10, 1);
+}
+
 /**
  * Runs the town: input, movement, camera and drawing.
  * React owns the UI around it and talks to it through the returned API and callbacks.
@@ -131,6 +139,7 @@ function prerenderMap(map, sheets) {
 export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen, onNearChange, onFrame }) {
   const ctx = canvas.getContext("2d");
   const mapCanvas = prerenderMap(map, sheets);
+  const playerRef = typeof playerSprite === "string" ? [`file:${playerSprite}`, 0, 0] : ["people", ...playerSprite];
   const resolved = resolvePlaces(map, places);
 
   const npcAt = new Map(resolved.filter(p => p.kind === "npc").map(p => [`${p.at.x},${p.at.y}`, p]));
@@ -252,9 +261,14 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
         y: n.at.y * TILE,
         flip: false,
       })),
-      { ref: ["people", ...playerSprite], x: p.x, y: p.y + bob, flip: player.flip },
+      { ref: playerRef, x: p.x, y: p.y + bob, flip: player.flip, shadow: true },
     ].sort((a, b) => a.y - b.y);
-    for (const s of sprites) drawTile(ctx, sheets, s.ref, Math.round(s.x - camera.x), Math.round(s.y - camera.y), s.flip);
+    for (const s of sprites) {
+      const sx = Math.round(s.x - camera.x);
+      const sy = Math.round(s.y - camera.y);
+      if (s.shadow) drawShadow(ctx, sx, Math.round(p.y - camera.y));
+      drawTile(ctx, sheets, s.ref, sx, sy, s.flip);
+    }
 
     // Highlight what you can talk to, and what the mouse is over.
     if (near && !walking) {
