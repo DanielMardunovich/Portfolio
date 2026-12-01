@@ -91,7 +91,10 @@ export const PLACES = [
     tagline: "Project",
     image: "GameLogos/TheSocialGrip.png",
     text: "Backend developer and AI programmer. I made all things AI behaviour.",
-    links: [{ label: "Play", url: "https://chonk-cats-productions.itch.io/the-social-grip-llama-drama" }],
+    links: [
+      { label: "Play", url: "https://chonk-cats-productions.itch.io/the-social-grip-llama-drama" },
+      { label: "Steam", url: "https://store.steampowered.com/app/4100180/The_Social_Grip_Llama_Drama/" },
+    ],
   },
   {
     id: "contact",
