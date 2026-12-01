@@ -193,6 +193,7 @@ export function buildTown() {
 
   // Props around town.
   objects.set(key(ROAD_X - 1, 17), v(11, 6)); // signpost at the south entrance
+  objects.set(key(24, 8), v(8, 7)); // well roof (the well is two tiles)
   objects.set(key(24, 9), v(8, 8)); // well
   objects.set(key(23, 4), v(11, 7)); // archery target
   objects.set(key(27, 13), v(10, 7)); // beehive
