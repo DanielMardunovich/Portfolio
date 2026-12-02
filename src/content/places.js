@@ -8,6 +8,7 @@
 //   links:            → [{ label, url }]
 //   details:          → full project page shown in the info panel (src/content/projects/)
 //   spriteImage:      → NPC sprite as a standalone 16×16 image instead of `sprite`
+//   float:            → NPC hovers up and down (with a shadow) instead of swaying
 
 import aboutMe from "./projects/aboutMe";
 import bulletDance from "./projects/bulletDance";
@@ -73,6 +74,7 @@ export const PLACES = [
     kind: "npc",
     at: { x: 15, y: 7 },
     spriteImage: "Units/DanielX4Npc.png", // Daniel x4 orb
+    float: true, // hovers up and down instead of swaying
     group: "project",
     name: "Daniel Daniel Daniel Daniel",
     tagline: "Project",

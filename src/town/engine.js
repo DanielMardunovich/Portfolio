@@ -42,7 +42,7 @@ function resolvePlaces(map, places) {
           { x: x + 1, y },
         ].filter(t => t.x >= 0 && t.y >= 0 && t.x < map.width && t.y < map.height && !map.solid[t.y][t.x]),
         focus: { x, y },
-        anchor: { x: (x + 0.5) * TILE, y: y * TILE - 2 },
+        anchor: { x: (x + 0.5) * TILE, y: y * TILE - 2 - (place.float ? 5 : 0) }, // above a hovering NPC's highest point
       };
     }
 
@@ -205,6 +205,20 @@ function drawShadow(ctx, x, y) {
   ctx.fillRect(x + 3, y + 16, 10, 1);
 }
 
+/** Smaller ground shadow for a hovering NPC; shrinks as it rises (`lift` 0..3). */
+function drawHoverShadow(ctx, x, y, lift) {
+  const w = 10 - lift * 2;
+  ctx.fillStyle = `rgba(0, 0, 0, ${0.28 - lift * 0.04})`;
+  ctx.fillRect(x + 8 - w / 2 + 1, y + 15, w - 2, 1);
+  ctx.fillRect(x + 8 - w / 2, y + 16, w, 1);
+}
+
+/** Smooth hover height in whole pixels (0 = resting, 3 = highest). */
+function hoverLift(time, phase) {
+  if (REDUCE_MOTION) return 1;
+  return Math.round(1.5 + 1.5 * Math.sin(time / 520 + phase * Math.PI * 2));
+}
+
 /**
  * Runs the town: input, movement, camera and drawing.
  * React owns the UI around it and talks to it through the returned API and callbacks.
@@ -351,7 +365,9 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
         x: n.at.x * TILE,
         y: n.at.y * TILE,
         flip: false,
-        sway: swayOffset(time, hash(n.at.x, n.at.y), 700, 0.8),
+        ...(n.float
+          ? { lift: hoverLift(time, hash(n.at.x, n.at.y)), sway: 0 }
+          : { sway: swayOffset(time, hash(n.at.x, n.at.y), 700, 0.8) }),
       })),
       {
         ref: playerRef,
@@ -366,6 +382,12 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
       const sx = Math.round(s.x - camera.x);
       const sy = Math.round(s.y - camera.y);
       if (s.shadow) drawShadow(ctx, sx, Math.round(p.y - camera.y));
+      if (s.lift !== undefined) {
+        // Floating: shadow stays on the ground, the sprite rides above it.
+        drawHoverShadow(ctx, sx, sy, s.lift);
+        drawTile(ctx, sheets, s.ref, sx, sy - 2 - s.lift, s.flip);
+        continue;
+      }
       drawTileSway(ctx, sheets, s.ref, sx, sy, PERSON_SPLIT, s.sway, s.flip);
     }
 
