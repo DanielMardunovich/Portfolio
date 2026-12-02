@@ -1,5 +1,5 @@
 import { findPath } from "./pathfind";
-import { drawTile, TILE } from "./sheets";
+import { drawTile, drawTileSway, TILE } from "./sheets";
 import { parseKey } from "./townMap";
 
 const STEP_SECONDS = 0.16; // time to walk one tile
@@ -72,7 +72,68 @@ const SCENERY = [
   [["village", 3, 0], ["village", 3, 1]], // tall orange tree
 ];
 
+// ---------- ambient animation ----------
+
+// Tree tiles that sway, and how many of their top rows move (the rest is
+// trunk and stays put). Tops of tall trees move as a whole.
+const SWAY_SPLIT = {
+  "village,4,0": TILE, "village,3,0": TILE, // tall tree tops
+  "village,4,1": 10, "village,3,1": 10, // tall tree lower halves (trunk fixed)
+  "village,5,0": 7, // bush
+};
+const TREE_TOPS = new Set(["village,4,0", "village,3,0"]);
+const PERSON_SPLIT = 10; // people sway from the waist up
+
+const REDUCE_MOTION =
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+const hash = (x, y) => (Math.abs(Math.imul(x * 374761393 + y * 668265263, 1274126177)) % 1000) / 1000;
+
+/** -1, 0 or +1: a slow pixel sway, spending some time at rest. */
+function swayOffset(time, phase, period, threshold) {
+  if (REDUCE_MOTION) return 0;
+  const s = Math.sin(time / period + phase * Math.PI * 2);
+  return Math.abs(s) > threshold ? Math.sign(s) : 0;
+}
+
+const WATER_BASE = [117, 227, 255];
+const WATER_LIGHTS = [[217, 247, 255], [159, 235, 255]];
+
+/** Second frame for a water tile: every light wave pixel nudged one step right. */
+function waterFrame(sheets, ref) {
+  const c = document.createElement("canvas");
+  c.width = TILE;
+  c.height = TILE;
+  const g = c.getContext("2d");
+  drawTile(g, sheets, ref, 0, 0);
+  const img = g.getImageData(0, 0, TILE, TILE);
+  const src = new Uint8ClampedArray(img.data);
+  const d = img.data;
+  const is = (i, rgb) => src[i] === rgb[0] && src[i + 1] === rgb[1] && src[i + 2] === rgb[2];
+  const isLight = i => WATER_LIGHTS.some(rgb => is(i, rgb));
+  const isWater = i => is(i, WATER_BASE) || isLight(i);
+  for (let i = 0; i < d.length; i += 4) {
+    if (isLight(i)) d.set(WATER_BASE, i);
+  }
+  for (let y = 0; y < TILE; y++) {
+    for (let x = 0; x < TILE; x++) {
+      const i = (y * TILE + x) * 4;
+      if (!isLight(i)) continue;
+      const j = x + 1 < TILE && isWater(i + 4) ? i + 4 : i;
+      d.set(src.subarray(i, i + 3), j);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
 function prerenderMap(map, sheets) {
+  const swayers = []; // trees drawn each frame instead of baked in
+  const addSwayer = (ref, x, y) => {
+    const key = ref.join(",");
+    const base = TREE_TOPS.has(key) ? y + 1 : y; // a tree's top and trunk share timing
+    swayers.push({ ref, x, y, split: SWAY_SPLIT[key], phase: hash(x, base) });
+  };
   const canvas = document.createElement("canvas");
   canvas.width = (map.width + MARGIN * 2) * TILE;
   canvas.height = (map.height + MARGIN * 2) * TILE;
@@ -111,17 +172,29 @@ function prerenderMap(map, sheets) {
       const h = Math.abs(Math.imul(x * 2654435761 ^ y * 40503, 97531)) % 100;
       if (h >= 6) continue;
       const tree = SCENERY[h % SCENERY.length];
-      tree.forEach((ref, i) => drawTile(ctx, sheets, ref, ...at(x, y - (tree.length - 1 - i))));
+      tree.forEach((ref, i) => addSwayer(ref, x, y - (tree.length - 1 - i)));
     }
   }
 
   for (const layer of map.layers) {
     for (const [k, ref] of layer) {
       const { x, y } = parseKey(k);
-      drawTile(ctx, sheets, ref, ...at(x, y));
+      if (SWAY_SPLIT[ref.join(",")]) addSwayer(ref, x, y);
+      else drawTile(ctx, sheets, ref, ...at(x, y));
     }
   }
-  return canvas;
+  swayers.sort((a, b) => a.y - b.y);
+
+  // Water tiles get a second frame for a gentle shimmer.
+  const water = [];
+  const frames = new Map();
+  for (const [k, ref] of terrain) {
+    if (ref[0] !== "water") continue;
+    const key = ref.join(",");
+    if (!frames.has(key)) frames.set(key, waterFrame(sheets, ref));
+    water.push({ ...parseKey(k), frame: frames.get(key) });
+  }
+  return { canvas, swayers, water };
 }
 
 /** Soft pixel shadow under the player, so the main character stands out. */
@@ -138,7 +211,7 @@ function drawShadow(ctx, x, y) {
  */
 export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen, onNearChange, onFrame }) {
   const ctx = canvas.getContext("2d");
-  const mapCanvas = prerenderMap(map, sheets);
+  const { canvas: mapCanvas, swayers, water } = prerenderMap(map, sheets);
   const playerRef = typeof playerSprite === "string" ? [`file:${playerSprite}`, 0, 0] : ["people", ...playerSprite];
   const resolved = resolvePlaces(map, places);
 
@@ -250,6 +323,24 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(mapCanvas, -camera.x - MARGIN * TILE, -camera.y - MARGIN * TILE);
 
+    // Ambient animation: water ripples across the lake, trees sway.
+    const inView = (x, y) =>
+      x * TILE - camera.x > -TILE * 2 && x * TILE - camera.x < canvas.width + TILE &&
+      y * TILE - camera.y > -TILE * 2 && y * TILE - camera.y < canvas.height + TILE;
+    if (!REDUCE_MOTION) {
+      for (const w of water) {
+        if (!inView(w.x, w.y)) continue;
+        if (Math.floor(time / 700 + w.x * 0.45 + w.y * 0.3) % 2) {
+          ctx.drawImage(w.frame, w.x * TILE - camera.x, w.y * TILE - camera.y);
+        }
+      }
+    }
+    for (const t of swayers) {
+      if (!inView(t.x, t.y)) continue;
+      const dx = swayOffset(time, t.phase, 1100, 0.55);
+      drawTileSway(ctx, sheets, t.ref, t.x * TILE - camera.x, t.y * TILE - camera.y, t.split, dx);
+    }
+
     // Characters, back to front.
     const p = playerPixel();
     const walking = player.progress < 1;
@@ -260,14 +351,22 @@ export function createEngine({ canvas, map, sheets, places, playerSprite, onOpen
         x: n.at.x * TILE,
         y: n.at.y * TILE,
         flip: false,
+        sway: swayOffset(time, hash(n.at.x, n.at.y), 700, 0.8),
       })),
-      { ref: playerRef, x: p.x, y: p.y + bob, flip: player.flip, shadow: true },
+      {
+        ref: playerRef,
+        x: p.x,
+        y: p.y + bob,
+        flip: player.flip,
+        shadow: true,
+        sway: walking || player.path.length ? 0 : swayOffset(time, 0.37, 700, 0.8),
+      },
     ].sort((a, b) => a.y - b.y);
     for (const s of sprites) {
       const sx = Math.round(s.x - camera.x);
       const sy = Math.round(s.y - camera.y);
       if (s.shadow) drawShadow(ctx, sx, Math.round(p.y - camera.y));
-      drawTile(ctx, sheets, s.ref, sx, sy, s.flip);
+      drawTileSway(ctx, sheets, s.ref, sx, sy, PERSON_SPLIT, s.sway, s.flip);
     }
 
     // Highlight what you can talk to, and what the mouse is over.

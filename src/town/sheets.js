@@ -41,6 +41,35 @@ export async function loadSheets(extraFiles = []) {
  * Draws one tile. `ref` is [sheetName, column, row].
  * `flip` mirrors it horizontally (used for walking left).
  */
+function drawRows(ctx, img, c, r, row0, rows, x, y, flip) {
+  if (!flip) {
+    ctx.drawImage(img, c * STRIDE, r * STRIDE + row0, TILE, rows, x, y + row0, TILE, rows);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x + TILE, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, c * STRIDE, r * STRIDE + row0, TILE, rows, 0, row0, TILE, rows);
+  ctx.restore();
+}
+
+/**
+ * Draws a tile with its top `split` rows shifted `dx` pixels sideways and the
+ * rest in place (tree tops swaying over a fixed trunk, people swaying over
+ * planted feet).
+ */
+export function drawTileSway(ctx, sheets, ref, x, y, split, dx, flip = false) {
+  const [sheet, c, r] = ref;
+  const img = sheets[sheet];
+  if (!img) return;
+  if (!dx) {
+    drawTile(ctx, sheets, ref, x, y, flip);
+    return;
+  }
+  if (split > 0) drawRows(ctx, img, c, r, 0, split, x + dx, y, flip);
+  if (split < TILE) drawRows(ctx, img, c, r, split, TILE - split, x, y, flip);
+}
+
 export function drawTile(ctx, sheets, ref, x, y, flip = false) {
   const [sheet, c, r] = ref;
   const img = sheets[sheet];
