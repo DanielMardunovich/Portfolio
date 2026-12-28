@@ -1,9 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import "../styles/infoPanel.css";
 
 // Moved from the SelfMadeWFC branch (src/ui/InfoPanel.jsx). Changes: Escape closes the
 // panel, and two lint fixes.
 
+
+// Same breakpoint at which infoPanel.css stacks the feature cards. When stacked, code
+// opens right under its own card instead of below the whole row.
+const stackedQuery = window.matchMedia('(max-width: 520px)');
+const isStacked = () => stackedQuery.matches;
+const subscribeStacked = (cb) => {
+  stackedQuery.addEventListener('change', cb);
+  return () => stackedQuery.removeEventListener('change', cb);
+};
 
 // Portfolio InfoPanel: displays portfolio project info instead of unit stats
 export default function InfoPanel({ project, unit, isOpen, onClose }) {
@@ -53,6 +62,8 @@ export default function InfoPanel({ project, unit, isOpen, onClose }) {
   const data = project || unit?.meta?.info || {};
   const [heroIndex, setHeroIndex] = useState(0);
   const [showCode, setShowCode] = useState(false);
+  const codePanelRef = useRef(null);
+  const stacked = useSyncExternalStore(subscribeStacked, isStacked);
   const [activeCodeIndex, setActiveCodeIndex] = useState(0);
   const [activeCodeSamples, setActiveCodeSamples] = useState([]);
   const [loadedSamples, setLoadedSamples] = useState([]);
@@ -128,6 +139,16 @@ export default function InfoPanel({ project, unit, isOpen, onClose }) {
     return () => { mounted = false; };
   }, [activeCodeSamples]);
 
+  // Bring the code into view once it has loaded: it can open below the visible
+  // area, which looks like the button did nothing.
+  const codeReady = showCode && loadedSamples.length > 0
+    && loadedSamples[0].url === activeCodeSamples[0]?.url && !!loadedSamples[0].code;
+  useEffect(() => {
+    if (!codeReady) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    codePanelRef.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }, [codeReady, activeCodeSamples]);
+
   // Escape closes the lightbox if one is open, otherwise the whole panel
   useEffect(() => {
     if (!isOpen || closing) return undefined;
@@ -163,6 +184,40 @@ export default function InfoPanel({ project, unit, isOpen, onClose }) {
 
   // If no data and not closing, don't render
   if (!project && !unit && !closing) return null;
+
+  const codePanel = showCode && (
+    <div className="code-panel" ref={codePanelRef}>
+      {/* normalize code samples */}
+      {(() => {
+        const samples = (activeCodeSamples && activeCodeSamples.length)
+          ? activeCodeSamples
+          : (data.codeSamples && data.codeSamples.length) ? data.codeSamples : (data.code ? [{ label: data.codeFilename || 'Code', filename: data.codeFilename, code: data.code, lang: data.codeLang || 'text' }] : []);
+        if (!samples.length) return <div className="code-empty">No code samples provided.</div>;
+
+        const shown = loadedSamples.length === samples.length ? loadedSamples : samples.map((s) => ({ ...s, code: s.code || '' }));
+
+        return (
+          <>
+            <div className="code-tabs">
+              {samples.map((s, idx) => (
+                <button key={idx} className={`code-tab${idx === activeCodeIndex ? ' active' : ''}`} onClick={() => setActiveCodeIndex(idx)}>{s.label || s.filename || `File ${idx+1}`}</button>
+              ))}
+            </div>
+            <div className="code-content">
+              {(() => {
+                const s = shown[activeCodeIndex] || {};
+                const ext = (s.filename || '').split('.').pop() || '';
+                const lang = (s.lang || ext || 'text').toLowerCase();
+                return (
+                  <pre className="code-pre"><code className={`language-${lang}`}>{s.code || ''}</code></pre>
+                );
+              })()}
+            </div>
+          </>
+        );
+      })()}
+    </div>
+  );
 
   return (
     <>
@@ -313,7 +368,8 @@ export default function InfoPanel({ project, unit, isOpen, onClose }) {
                     const samples = (f.codeSamples && f.codeSamples.length) ? f.codeSamples : (f.code ? [{ label: f.filename || f.label || `${f.title} code`, filename: f.filename, code: f.code, lang: f.lang || 'text' }] : []);
                     const isActive = showCode && sameSamples(activeCodeSamples, samples);
                     return (
-                      <div className="feature-card" key={i}>
+                      <Fragment key={i}>
+                      <div className="feature-card">
                         <h3>{f.title}</h3>
                         <p>{f.text}</p>
                         {/* Feature-level code button: accepts f.codeSamples (array) or f.code (string) */}
@@ -335,6 +391,8 @@ export default function InfoPanel({ project, unit, isOpen, onClose }) {
                           </div>
                         )}
                       </div>
+                      {stacked && isActive && codePanel}
+                      </Fragment>
                     );
                   })
                 ) : (
@@ -345,39 +403,7 @@ export default function InfoPanel({ project, unit, isOpen, onClose }) {
               </div>
 
               <div className="technical-code">
-                {showCode && (
-                  <div className="code-panel">
-                    {/* normalize code samples */}
-                    {(() => {
-                      const samples = (activeCodeSamples && activeCodeSamples.length)
-                        ? activeCodeSamples
-                        : (data.codeSamples && data.codeSamples.length) ? data.codeSamples : (data.code ? [{ label: data.codeFilename || 'Code', filename: data.codeFilename, code: data.code, lang: data.codeLang || 'text' }] : []);
-                      if (!samples.length) return <div className="code-empty">No code samples provided.</div>;
-
-                      const shown = loadedSamples.length === samples.length ? loadedSamples : samples.map((s) => ({ ...s, code: s.code || '' }));
-
-                      return (
-                        <>
-                          <div className="code-tabs">
-                            {samples.map((s, idx) => (
-                              <button key={idx} className={`code-tab${idx === activeCodeIndex ? ' active' : ''}`} onClick={() => setActiveCodeIndex(idx)}>{s.label || s.filename || `File ${idx+1}`}</button>
-                            ))}
-                          </div>
-                          <div className="code-content">
-                            {(() => {
-                              const s = shown[activeCodeIndex] || {};
-                              const ext = (s.filename || '').split('.').pop() || '';
-                              const lang = (s.lang || ext || 'text').toLowerCase();
-                              return (
-                                <pre className="code-pre"><code className={`language-${lang}`}>{s.code || ''}</code></pre>
-                              );
-                            })()}
-                          </div>
-                        </>
-                      );
-                    })()}
-                  </div>
-                )}
+                {!stacked && codePanel}
               </div>
             </section>
 
